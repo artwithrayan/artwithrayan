@@ -24,7 +24,7 @@ const { createOrderProcessor } = require("./src/order-processing");
 const orders = createOrderProcessor({ db, stripe, printful, sheets, email });
 const STRIPE_CARD_PERCENT = 0.029;
 const STRIPE_CARD_FIXED_CENTS = 30;
-const ORIGINAL_INQUIRY_EMAIL = "artwithrayan@gmail.com";
+const ORIGINAL_INQUIRY_EMAIL = "artwithrayan+business@gmail.com";
 
 function grossUpStripeCardFee(amount) {
   const baseCents = Math.max(0, Math.round(Number(amount || 0) * 100));
@@ -430,12 +430,12 @@ async function getPrintShippingQuote(print, body) {
   }
   const rates = await printful.getShippingRatesForPrint({ print, recipient });
   const rate = rates.find((candidate) => candidate.id === "STANDARD") || rates[0];
-  if (!rate) throw Object.assign(new Error("This product cannot currently be shipped to your address. Please choose another destination or contact artwithrayan@gmail.com."), { statusCode: 400 });
+  if (!rate) throw Object.assign(new Error("This product cannot currently be shipped to your address. Please choose another destination or contact artwithrayan+business@gmail.com."), { statusCode: 400 });
   if (!Number.isFinite(Number(rate.rate)) || Number(rate.rate) < 0) throw new Error("Printful returned an invalid shipping rate. Please try again.");
-  if (String(rate.currency).toUpperCase() !== "USD") throw new Error("Could not quote shipping in USD. Please contact artwithrayan@gmail.com.");
+  if (String(rate.currency).toUpperCase() !== "USD") throw new Error("Could not quote shipping in USD. Please contact artwithrayan+business@gmail.com.");
   const estimate = await printful.estimatePrintCosts({ print, recipient, shippingMethod: rate.id, retailPrice: prettyStripeAdjustedPrice(print.price) });
   const costs = estimate?.costs;
-  if (!costs || String(costs.currency || rate.currency).toUpperCase() !== "USD") throw new Error("Could not estimate fulfillment costs in USD. Please contact artwithrayan@gmail.com.");
+  if (!costs || String(costs.currency || rate.currency).toUpperCase() !== "USD") throw new Error("Could not estimate fulfillment costs in USD. Please contact artwithrayan+business@gmail.com.");
   if ([costs.shipping ?? rate.rate, costs.tax || 0, costs.vat || 0].some((amount) => !Number.isFinite(Number(amount)) || Number(amount) < 0)) throw new Error("Printful returned an invalid cost estimate. Please try again.");
   const fulfillmentTax = Math.round((Number(costs.tax || 0) + Number(costs.vat || 0)) * 100) / 100;
   return {

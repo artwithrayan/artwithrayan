@@ -419,7 +419,7 @@ test("sold commissions are added to existing catalogs without changing other ori
 test("original listings omit public prices while preserving internal records and the inquiry address", async () => {
   const storedOriginals = f.db.getOriginals();
   const catalog = await (await fetch(`${base}/api/originals`)).json();
-  assert.equal(catalog.inquiryEmail, "artwithrayan@gmail.com");
+  assert.equal(catalog.inquiryEmail, "artwithrayan+business@gmail.com");
   for (const art of catalog.originals) {
     assert.equal(Object.hasOwn(art, "price"), false);
     assert.equal(Object.hasOwn(art, "startingBid"), false);
@@ -447,7 +447,7 @@ test("inquiry-only originals cannot create orders or reservations", async () => 
       assert.equal(response.status, 410);
       const result = await response.json();
       assert.match(result.error, /email inquiry only/);
-      assert.equal(result.inquiryEmail, "artwithrayan@gmail.com");
+      assert.equal(result.inquiryEmail, "artwithrayan+business@gmail.com");
       assert.equal(result.checkoutUrl, undefined);
     }
   }

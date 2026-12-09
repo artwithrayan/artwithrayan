@@ -155,7 +155,7 @@ async function renderOriginals() {
   try {
     const data = await fetchJson(`${API}/api/originals`);
     const originals = data.originals;
-    const inquiryEmail = data.inquiryEmail || "artwithrayan@gmail.com";
+    const inquiryEmail = data.inquiryEmail || "artwithrayan+business@gmail.com";
     if (!originals.length) { grid.innerHTML = "<p>No original paintings are currently available.</p>"; return; }
 
     grid.innerHTML = originals.map((art) => {
