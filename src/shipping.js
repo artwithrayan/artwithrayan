@@ -113,6 +113,8 @@ function estimateSelfFulfillmentShipping(product, recipient = {}) {
 }
 
 const ORIGINAL_OFFERS = Object.freeze({
+  "flower": Object.freeze({ price: 225, shipping: 25, currency: "USD", country: "US" }),
+  "the-wading-man": Object.freeze({ price: 225, shipping: 45, currency: "USD", country: "US" }),
   "sun-beam": Object.freeze({ price: 185, shipping: 45, currency: "USD", country: "US" }),
   "the-light": Object.freeze({ price: 500, shipping: 50, currency: "USD", country: "US" })
 });
@@ -134,7 +136,7 @@ const ORIGINAL_DESTINATION_BANDS = [
 ];
 
 function hasOriginalShippingProfile(id) {
-  return Object.hasOwn(ORIGINAL_SHIPPING_PROFILES, id);
+  return Boolean(getOriginalOffer(id)) || Object.hasOwn(ORIGINAL_SHIPPING_PROFILES, id);
 }
 
 function estimateOriginalDestinationShipping(id, destination = {}) {

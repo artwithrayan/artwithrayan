@@ -59,8 +59,8 @@ async function main() {
         const card = page.locator(`[data-original-id="${art.id}"]`);
         assert.equal(await card.locator(".price").count(), 0);
         if (art.saleTerms) {
-          assert.match(await card.innerText(), art.id === "the-light" ? /\$500.*\$50 domestic shipping/ : /\$185.*\$45 domestic shipping/);
-          assert.match(await card.innerText(), art.id === "the-light" ? /\$550 USD including shipping/ : /\$230 USD including shipping/);
+          assert.ok((await card.innerText()).includes(`$${art.saleTerms.price} artwork + $${art.saleTerms.shipping} domestic shipping`));
+          assert.equal(await card.locator(".original-total").innerText(), `Total: $${art.saleTerms.price + art.saleTerms.shipping} USD`);
           assert.match(await card.innerText(), /No international shipping at this time/);
         } else assert.doesNotMatch(await card.innerText(), /\$\s*\d/);
         assert.equal(await card.locator(".commission-label").count(), art.isCommission ? 1 : 0);

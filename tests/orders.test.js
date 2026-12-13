@@ -426,6 +426,7 @@ test("original listings omit public prices while preserving internal records and
     assert.equal(art.title, f.db.getOriginalById(art.id).title);
     if (art.id === "sun-beam") assert.deepEqual(art.saleTerms, { price: 185, shipping: 45, currency: "USD", country: "US" });
     else if (art.id === "the-light") assert.deepEqual(art.saleTerms, { price: 500, shipping: 50, currency: "USD", country: "US" });
+    else if (["flower", "the-wading-man"].includes(art.id)) assert.deepEqual(art.saleTerms, { price: 225, shipping: art.id === "flower" ? 25 : 45, currency: "USD", country: "US" });
     else assert.equal(art.saleTerms, undefined);
   }
   const detail = await (await fetch(`${base}/api/originals/the-light`)).json();
@@ -439,7 +440,7 @@ test("inquiry-only originals cannot create orders or reservations", async () => 
   const paymentsBefore = f.sql.prepare("SELECT COUNT(*) AS count FROM payments").get().count;
   const artBefore = f.db.getOriginalById("the-light");
   const checkoutsBefore = f.calls.checkouts;
-  for (const id of ["flower", "unknown-original"]) {
+  for (const id of ["wine-night", "unknown-original"]) {
     for (const endpoint of ["checkout", "shipping-rate"]) {
       const response = await fetch(`${base}/api/originals/${id}/${endpoint}`, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: "{}"
@@ -465,7 +466,7 @@ test("original shipping estimates never create payments, reservations, or carrie
     ["sun-beam", { country: "US", state: "CA" }, 200],
     ["sun-beam", { country: "OTHER" }, 400],
     ["the-light", { country: "US", state: "XX" }, 400],
-    ["flower", { country: "US", state: "NC" }, 400],
+    ["flower", { country: "US", state: "NC" }, 200],
     ["jazz-club", { country: "US", state: "NC" }, 409],
     ["unknown", { country: "US", state: "NC" }, 404]
   ]) {
