@@ -278,7 +278,7 @@ app.post("/api/originals/:id/checkout", checkoutRateLimit, async (req, res, next
       const record = db.createPayment({ kind: "original", originalId,
         stripeSessionId: `unconfirmed-original-${crypto.randomUUID()}`, checkoutUrl: "pending",
         subtotalAmount: offer.price, shippingAmount: offer.shipping, totalAmount: total, amount: total,
-        shippingJson: { checkoutTokenHash: tokenHash, method: "DOMESTIC_FLAT", name: "US domestic shipping", rate: offer.shipping, currency: "USD" } });
+        shippingJson: { checkoutTokenHash: tokenHash, method: "DOMESTIC_FLAT", name: "Free US shipping", rate: offer.shipping, currency: "USD" } });
       db.setOriginalReservationOwner(originalId, record.id);
       db.setPaymentCheckoutSession(record.id, record.stripe_session_id, "pending", Math.floor(Date.now() / 1000) + 31 * 60);
       newlyCreated = true;
@@ -296,7 +296,7 @@ app.post("/api/originals/:id/checkout", checkoutRateLimit, async (req, res, next
           name: artwork.title, description: `${artwork.medium} - ${artwork.size}`
         } }, quantity: 1 }],
         shipping_address_collection: { allowed_countries: ["US"] },
-        shipping_options: [{ shipping_rate_data: { type: "fixed_amount", fixed_amount: { amount: Math.round(payment.shipping_amount * 100), currency: "usd" }, display_name: "US domestic shipping" } }],
+        shipping_options: [{ shipping_rate_data: { type: "fixed_amount", fixed_amount: { amount: Math.round(payment.shipping_amount * 100), currency: "usd" }, display_name: shipping.name } }],
         metadata: { kind: "original", flow: "original_fixed_price", originalId, localPaymentId: String(payment.id) },
         client_reference_id: String(payment.id), expires_at: payment.checkout_expires_at,
         success_url: `${BASE_URL}/success.html?session_id={CHECKOUT_SESSION_ID}`,

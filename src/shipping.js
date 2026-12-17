@@ -113,10 +113,10 @@ function estimateSelfFulfillmentShipping(product, recipient = {}) {
 }
 
 const ORIGINAL_OFFERS = Object.freeze({
-  "flower": Object.freeze({ price: 225, shipping: 25, currency: "USD", country: "US" }),
-  "the-wading-man": Object.freeze({ price: 225, shipping: 45, currency: "USD", country: "US" }),
-  "sun-beam": Object.freeze({ price: 185, shipping: 45, currency: "USD", country: "US" }),
-  "the-light": Object.freeze({ price: 500, shipping: 50, currency: "USD", country: "US" })
+  "flower": Object.freeze({ price: 250, shipping: 0, currency: "USD", country: "US" }),
+  "the-wading-man": Object.freeze({ price: 270, shipping: 0, currency: "USD", country: "US" }),
+  "sun-beam": Object.freeze({ price: 230, shipping: 0, currency: "USD", country: "US" }),
+  "the-light": Object.freeze({ price: 550, shipping: 0, currency: "USD", country: "US" })
 });
 
 function getOriginalOffer(id) {
@@ -148,7 +148,7 @@ function estimateOriginalDestinationShipping(id, destination = {}) {
     if (country !== "US") throw Object.assign(new Error("This original ships within the United States only. No international shipping at this time."), { statusCode: 400 });
     if (!["AK", "HI", ...ORIGINAL_DESTINATION_BANDS.flatMap((band) => band.states)].includes(state)) throw Object.assign(new Error("Choose a valid destination state."), { statusCode: 400 });
     return { requiresManualQuote: false, total: offer.shipping, currency: "USD", flatRate: true,
-      note: "Flat domestic shipping fee. No international shipping at this time." };
+      note: "Free US shipping. No international shipping at this time." };
   }
   if (!["US", "OTHER"].includes(country)) throw Object.assign(new Error("Choose a shipping destination."), { statusCode: 400 });
   if (country === "OTHER" || ["AK", "HI"].includes(state)) return {

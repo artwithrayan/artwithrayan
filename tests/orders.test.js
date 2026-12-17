@@ -367,7 +367,7 @@ test("Sun Beam is added to existing catalogs without resetting availability on r
   assert.equal(original.size, "12-inch diameter");
   assert.equal(original.widthIn, 12);
   assert.equal(original.heightIn, 12);
-  assert.equal(original.price, 185);
+  assert.equal(original.price, 230);
   assert.equal(Object.hasOwn(original, "autoChargeEnabled"), false);
   const reload = () => {
     const result = spawnSync(process.execPath, ["-e", "require('./src/db')"], { cwd: path.resolve(__dirname, ".."), env: process.env, encoding: "utf8" });
@@ -424,9 +424,9 @@ test("original listings omit public prices while preserving internal records and
     assert.equal(Object.hasOwn(art, "price"), false);
     assert.equal(Object.hasOwn(art, "startingBid"), false);
     assert.equal(art.title, f.db.getOriginalById(art.id).title);
-    if (art.id === "sun-beam") assert.deepEqual(art.saleTerms, { price: 185, shipping: 45, currency: "USD", country: "US" });
-    else if (art.id === "the-light") assert.deepEqual(art.saleTerms, { price: 500, shipping: 50, currency: "USD", country: "US" });
-    else if (["flower", "the-wading-man"].includes(art.id)) assert.deepEqual(art.saleTerms, { price: 225, shipping: art.id === "flower" ? 25 : 45, currency: "USD", country: "US" });
+    if (art.id === "sun-beam") assert.deepEqual(art.saleTerms, { price: 230, shipping: 0, currency: "USD", country: "US" });
+    else if (art.id === "the-light") assert.deepEqual(art.saleTerms, { price: 550, shipping: 0, currency: "USD", country: "US" });
+    else if (["flower", "the-wading-man"].includes(art.id)) assert.deepEqual(art.saleTerms, { price: art.id === "flower" ? 250 : 270, shipping: 0, currency: "USD", country: "US" });
     else assert.equal(art.saleTerms, undefined);
   }
   const detail = await (await fetch(`${base}/api/originals/the-light`)).json();
@@ -472,8 +472,7 @@ test("original shipping estimates never create payments, reservations, or carrie
   ]) {
     const response = await fetch(`${base}/api/originals/${id}/shipping-estimate`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     assert.equal(response.status, status);
-    if (id === "the-light" && status === 200) assert.equal((await response.json()).estimate.total, 50);
-    if (id === "sun-beam" && status === 200) assert.equal((await response.json()).estimate.total, 45);
+    if (status === 200) assert.equal((await response.json()).estimate.total, 0);
   }
   assert.equal(f.sql.prepare("SELECT COUNT(*) AS count FROM payments").get().count, before);
   assert.deepEqual(f.db.getOriginals(), originals);
@@ -514,8 +513,8 @@ test("Sun Beam Stripe checkout is fixed-price, US-only, resumable and single-sto
   const url = (await response.json()).checkoutUrl;
   let payment = f.db.getLatestPaymentForOriginal("sun-beam");
   const session = f.sessions.get(payment.stripe_session_id);
-  assert.equal(session.line_items[0].price_data.unit_amount, 18500);
-  assert.equal(session.shipping_options[0].shipping_rate_data.fixed_amount.amount, 4500);
+  assert.equal(session.line_items[0].price_data.unit_amount, 23000);
+  assert.equal(session.shipping_options[0].shipping_rate_data.fixed_amount.amount, 0);
   assert.equal(session.amount_total, 23000);
   assert.deepEqual(session.shipping_address_collection.allowed_countries, ["US"]);
   assert.deepEqual(session.payment_method_types, ["card"]);
@@ -593,18 +592,18 @@ test("original payments with an unexpected total or non-US address are refunded,
   }
 });
 
-test("The Light checks out for $500 plus $50 shipping without reserving Sun Beam", async () => {
+test("The Light checks out for $550 with free shipping without reserving Sun Beam", async () => {
   const token = require("node:crypto").randomUUID();
   const sunBeamStatus = f.db.getOriginalById("sun-beam").status;
-  assert.equal(f.db.getOriginalById("the-light").price, 500);
+  assert.equal(f.db.getOriginalById("the-light").price, 550);
   assert.equal((await originalCheckout(token, {}, "the-light")).status, 409);
   const response = await originalCheckout(token, { expectedTotal: 550 }, "the-light");
   assert.equal(response.status, 200);
   const payment = f.db.getLatestPaymentForOriginal("the-light");
   const session = f.sessions.get(payment.stripe_session_id);
   assert.equal(session.line_items[0].price_data.product_data.name, "The Light");
-  assert.equal(session.line_items[0].price_data.unit_amount, 50000);
-  assert.equal(session.shipping_options[0].shipping_rate_data.fixed_amount.amount, 5000);
+  assert.equal(session.line_items[0].price_data.unit_amount, 55000);
+  assert.equal(session.shipping_options[0].shipping_rate_data.fixed_amount.amount, 0);
   assert.equal(session.amount_total, 55000);
   assert.equal(session.metadata.originalId, "the-light");
   assert.deepEqual(session.shipping_address_collection.allowed_countries, ["US"]);

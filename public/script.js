@@ -173,7 +173,7 @@ async function renderOriginals() {
             <p class="product-meta">${[art.medium, art.size, art.year].filter(Boolean).map(escapeHtml).join(" · ")}</p>
             ${art.isCommission ? '<p class="commission-label">Commissioned work</p>' : ""}
             <p>${escapeHtml(art.description)}</p>
-            ${sale ? `<div class="original-sale-terms"><p class="original-total">Total: ${money(sale.price + sale.shipping)} USD</p><p>${money(sale.price)} artwork + ${money(sale.shipping)} domestic shipping</p><p class="original-shipping-restriction">US shipping only. No international shipping at this time.</p></div>` : ""}
+            ${sale ? `<div class="original-sale-terms"><p class="original-total">${money(sale.price)} USD</p><p>Free shipping &middot; US only</p></div>` : ""}
           </div>
           ${art.revealImageUrl ? `<button type="button" class="shine-button" data-id="${escapeHtml(art.id)}" aria-pressed="false">Shine a light</button>` : ""}
           ${art.id === "sun-beam" ? '<button type="button" class="rotation-button" aria-label="Pause Sun Beam rotation" aria-pressed="true">Pause rotation</button>' : ""}
